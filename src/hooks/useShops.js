@@ -1,7 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { calculateDistance } from "../services/distance.js";
 import { filterAndSortShops, groupShopsByStatus } from "../services/shopFilter.js";
 import { fetchNearbyShops } from "../services/shopService.js";
+import {
+  initialShopSelection,
+  shopSelectionReducer
+} from "../services/shopSelection.js";
 
 const initialState = { shops: [], loading: false, error: null, outdated: false };
 
@@ -12,6 +16,10 @@ export default function useShops(location, radius) {
   const lastAttemptedRadiusRef = useRef(null);
   const requestInProgressRef = useRef(false);
   const isMountedRef = useRef(true);
+  const [selection, dispatchSelection] = useReducer(
+    shopSelectionReducer,
+    initialShopSelection
+  );
 
   const refresh = useCallback(async (force = false) => {
     const position = location?.status === "ready" ? location.position : null;
@@ -85,6 +93,38 @@ export default function useShops(location, radius) {
     [state.shops, location?.position, location?.status, radius, now]
   );
   const groups = useMemo(() => groupShopsByStatus(shops), [shops]);
+  const selectedShop = useMemo(
+    () => shops.find((shop) => shop.id === selection.selectedShopId) ?? null,
+    [shops, selection.selectedShopId]
+  );
 
-  return { ...state, shops, groups, refresh: () => refresh(true) };
+  useEffect(() => {
+    dispatchSelection({ type: "shopsUpdated", shops });
+  }, [shops]);
+
+  const selectShop = useCallback((shopId) => {
+    dispatchSelection({
+      type: "selectShop",
+      shopId,
+      shopIds: shops.map((shop) => shop.id)
+    });
+  }, [shops]);
+
+  const useAutomaticSelection = useCallback(() => {
+    dispatchSelection({
+      type: "useAutomatic",
+      nearestShopId: shops[0]?.id ?? null
+    });
+  }, [shops]);
+
+  return {
+    ...state,
+    shops,
+    groups,
+    selectedShop,
+    selectionMode: selection.mode,
+    selectShop,
+    useAutomaticSelection,
+    refresh: () => refresh(true)
+  };
 }

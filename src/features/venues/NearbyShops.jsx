@@ -36,6 +36,22 @@ export default function NearbyShops() {
       {shopState.loading && (
         <p className="mt-4 text-xs text-stone-400" role="status">Searching OpenStreetMap…</p>
       )}
+      {hasLocation && shopState.shops.length > 0 && (
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-white/[0.07] px-3 py-2 text-xs">
+          <span className="text-stone-400">
+            {shopState.selectionMode === "manual" ? "Manually selected destination" : "Automatic nearest-shop destination"}
+          </span>
+          {shopState.selectionMode === "manual" && (
+            <button
+              className="text-emerald-200 hover:text-emerald-100"
+              type="button"
+              onClick={shopState.useAutomaticSelection}
+            >
+              Use nearest
+            </button>
+          )}
+        </div>
+      )}
       {!hasLocation ? (
         <div className="empty-shops mt-5">
           <span className="empty-orbit" aria-hidden="true"><StoreIcon width={17} height={17} /></span>
@@ -44,7 +60,14 @@ export default function NearbyShops() {
         </div>
       ) : shopState.shops.length > 0 ? (
         <div className="mt-4 grid max-h-[440px] gap-2 overflow-y-auto pr-1">
-          {shopState.shops.map((shop) => <ShopCard key={shop.id} shop={shop} />)}
+          {shopState.shops.map((shop) => (
+            <ShopCard
+              key={shop.id}
+              shop={shop}
+              isSelected={shopState.selectedShop?.id === shop.id}
+              onSelect={shopState.selectShop}
+            />
+          ))}
         </div>
       ) : !shopState.loading && !shopState.error ? (
         <div className="empty-shops mt-5 min-h-36">
