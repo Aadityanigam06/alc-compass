@@ -6,14 +6,14 @@ const radiusOptions = [
 
 export default function SearchRadiusSelector({ value, onChange, disabled = false }) {
   return (
-    <label className="flex items-center gap-2 text-xs text-stone-500">
-      <span>Within</span>
+    <label className="radius-label">
+      <span className="radius-label-text">Exploration radius</span>
       <select
-        className="rounded-lg border border-white/10 bg-[#141b20] px-2 py-1.5 text-xs text-stone-200 outline-none focus:border-emerald-300/50"
+        className="radius-select rounded-lg px-2 py-1.5 text-xs outline-none"
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
         disabled={disabled}
-        aria-label="Search radius"
+        aria-label="Exploration radius"
       >
         {radiusOptions.map((option) => (
           <option key={option.value} value={option.value}>{option.label}</option>

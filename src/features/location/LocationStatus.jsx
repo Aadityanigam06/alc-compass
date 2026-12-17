@@ -5,20 +5,20 @@ export default function LocationStatus() {
   const { location, requestLocation } = useAppContext();
   const hasLocation = location.status === "ready";
   const position = location.position;
-  const buttonLabel = location.status === "requesting" ? "Finding you…" : hasLocation ? "Refresh location" : "Use my location";
+  const buttonLabel = location.status === "requesting" ? "Finding you…" : hasLocation ? "Recheck position" : "Use my location";
 
   return (
-    <section className="panel-card p-5 sm:p-6" aria-labelledby="location-title">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+    <section className="location-panel" aria-labelledby="location-title">
+      <div className="location-readout">
+        <div className="location-heading">
           <span className="small-icon-tile">
             <MapPinIcon width={18} height={18} aria-hidden="true" />
           </span>
           <div>
-            <h2 id="location-title" className="text-sm font-medium text-stone-100">
-              Your location
+            <h2 id="location-title" className="ui-title text-sm font-medium">
+              Field position
             </h2>
-            <p className="mt-1 text-xs text-stone-500">
+            <p className="ui-muted mt-1 text-xs">
               {hasLocation ? "Location available" : location.status === "requesting" ? "Finding your location…" : "Location not connected"}
             </p>
           </div>
@@ -35,15 +35,16 @@ export default function LocationStatus() {
         </button>
       </div>
       {position && (
-        <p className="mt-3 text-xs text-stone-400" aria-live="polite">
-          GPS accuracy: ±{Math.round(position.accuracy)} m
-          {position.accuracy > 100 && <span className="ml-1 text-amber-300">— accuracy is low</span>}
+        <p className="location-accuracy ui-muted" aria-live="polite">
+          <span className="readout-label">GPS accuracy</span>
+          <span className="readout-value">±{Math.round(position.accuracy)} m</span>
+          {position.accuracy > 100 && <span className="ui-warning ml-1">— accuracy is low</span>}
         </p>
       )}
       {location.error && (
-        <p className="mt-3 text-xs leading-5 text-rose-300" role="alert">{location.error.message}</p>
+        <p className="ui-error mt-3 text-xs leading-5" role="alert">{location.error.message}</p>
       )}
-      <div className="mt-5 border-t border-white/[0.07] pt-4 text-xs leading-5 text-stone-500">
+      <div className="location-privacy ui-muted">
         Your coordinates are sent to OpenStreetMap's public search service to find nearby shops and are not stored by Alcohol Compass.
       </div>
     </section>

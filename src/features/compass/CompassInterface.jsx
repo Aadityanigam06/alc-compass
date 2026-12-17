@@ -7,9 +7,13 @@ import {
 
 const directions = [
   { label: "N", className: "direction-north" },
+  { label: "NE", className: "direction-ne" },
   { label: "E", className: "direction-east" },
+  { label: "SE", className: "direction-se" },
   { label: "S", className: "direction-south" },
-  { label: "W", className: "direction-west" }
+  { label: "SW", className: "direction-sw" },
+  { label: "W", className: "direction-west" },
+  { label: "NW", className: "direction-nw" }
 ];
 
 export default function CompassInterface() {
@@ -48,20 +52,20 @@ export default function CompassInterface() {
   const canEnable = orientation.canEnable && !live;
 
   return (
-    <section className="compass-card panel-card" aria-labelledby="compass-title">
+    <section className="compass-card" aria-labelledby="compass-title">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="eyebrow">Your neighborhood guide</p>
-          <h1 id="compass-title" className="mt-2 text-2xl font-medium tracking-tight text-stone-100 sm:text-[28px]">
-            Find your <span className="text-mint">true north.</span>
+          <p className="eyebrow">Explorer's field guide</p>
+          <h1 id="compass-title" className="compass-title mt-2 text-2xl font-medium tracking-tight sm:text-[28px]">
+            Let the <span className="text-mint">bottle lead.</span>
           </h1>
-          <p className="mt-2 max-w-sm text-sm leading-6 text-stone-400">
-            A little direction for your next local discovery.
+          <p className="compass-description mt-2 max-w-sm text-sm leading-6">
+            A little help for your next local discovery.
           </p>
         </div>
-        <span className={`live-indicator ${live ? "is-live" : ""}`} aria-label={live ? "Live compass" : "Compass preview mode"}>
+        <span className={`live-indicator ${live ? "is-live" : ""}`} aria-label={live ? "Live bearing" : "Estimated direction preview"}>
           <span />
-          {live ? "LIVE" : "PREVIEW"}
+          {live ? "LIVE BEARING" : "ESTIMATED"}
         </span>
       </div>
 
@@ -70,32 +74,40 @@ export default function CompassInterface() {
         <div className="compass-shell">
           <div className="compass-ticks">
             <div className="compass-face">
-              {directions.map(({ label, className }) => (
-                <span key={label} className={`direction-label ${className}`}>
-                  {label}
-                </span>
-              ))}
-              <span className="direction-label direction-ne">NE</span>
-              <span className="direction-label direction-se">SE</span>
-              <span className="direction-label direction-sw">SW</span>
-              <span className="direction-label direction-nw">NW</span>
               <div ref={needleRef} className="needle" aria-hidden="true">
-                <span className="needle-north" />
-                <span className="needle-south" />
+                <svg className="bottle-needle" viewBox="0 0 64 180" focusable="false">
+                  <path
+                    className="bottle-needle-body"
+                    d="M25 5h14v17c0 5 3 8 7 12l8 9c3 3 5 8 5 13v102c0 8-6 14-14 14H19c-8 0-14-6-14-14V56c0-5 2-10 5-13l8-9c4-4 7-7 7-12V5Z"
+                  />
+                  <path className="bottle-needle-neck" d="M23 5h18v10H23z" />
+                  <path className="bottle-needle-label" d="M10 92h44v40H10z" />
+                  <path className="bottle-needle-detail" d="M18 102h28v4H18zm0 12h28v4H18z" />
+                  <circle className="bottle-needle-cap" cx="32" cy="5" r="7" />
+                </svg>
               </div>
               <span className="needle-pivot" aria-hidden="true" />
             </div>
+            {directions.map(({ label, className }) => (
+              <span key={label} className={`direction-label ${className}`}>
+                {label}
+              </span>
+            ))}
+            <span className="cardinal-marker cardinal-marker-n" aria-hidden="true" />
+            <span className="cardinal-marker cardinal-marker-e" aria-hidden="true" />
+            <span className="cardinal-marker cardinal-marker-s" aria-hidden="true" />
+            <span className="cardinal-marker cardinal-marker-w" aria-hidden="true" />
           </div>
         </div>
       </div>
 
       <div className="heading-readout">
         <span className="readout-number">{relativeBearing === null ? "—" : `${Math.round(relativeBearing)}°`}</span>
-        <span className="readout-unit">{live ? "RELATIVE" : "PREVIEW"}</span>
+        <span className="readout-unit">{live ? "RELATIVE" : "ESTIMATED"}</span>
       </div>
       <div className="compass-footer">
         <span className={`footer-dot ${live ? "is-live" : ""}`} />
-        <span>{live ? "Live compass" : "Preview mode"}</span>
+        <span>{live ? "Live bearing" : "Direction preview"}</span>
         {canEnable && (
           <>
             <span className="footer-separator">·</span>
@@ -105,7 +117,7 @@ export default function CompassInterface() {
               disabled={orientation.status === "requesting"}
               onClick={orientation.enableOrientation}
             >
-              {orientation.status === "requesting" ? "Enabling…" : "Enable Compass"}
+              {orientation.status === "requesting" ? "Enabling…" : "ENABLE COMPASS"}
             </button>
           </>
         )}

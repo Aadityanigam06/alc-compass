@@ -7,16 +7,12 @@ function formatDistance(distance) {
   return `${(distance / 1000).toFixed(1)} km`;
 }
 
-export default function ShopCard({ shop, isSelected = false, onSelect }) {
+export default function ShopCard({ shop, index, isSelected = false, onSelect }) {
   const selectShop = () => onSelect(shop.id);
 
   return (
     <article
-      className={`cursor-pointer rounded-xl border p-3.5 transition-colors ${
-        isSelected
-          ? "border-emerald-300/50 bg-emerald-300/[0.08]"
-          : "border-white/[0.07] bg-white/[0.02] hover:border-white/[0.14]"
-      }`}
+      className="shop-row cursor-pointer"
       role="button"
       tabIndex={0}
       aria-current={isSelected ? "true" : undefined}
@@ -30,24 +26,35 @@ export default function ShopCard({ shop, isSelected = false, onSelect }) {
         }
       }}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="truncate text-sm font-medium text-stone-100">{shop.name}</h3>
-          <p className="mt-1 text-xs text-stone-500">{formatDistance(shop.distance)} away</p>
+      <span className="shop-index" aria-hidden="true">{String(index).padStart(2, "0")}</span>
+      <div className="shop-row-content">
+        <div className={`shop-name-mark ${isSelected ? "is-selected" : ""}`}>
+          <h3 className="shop-card-title text-sm font-medium">{shop.name}</h3>
+          {isSelected && (
+            <svg className="shop-selection-mark" viewBox="0 0 100 54" aria-hidden="true">
+              <path d="M8 30C18 10 76 5 91 21C105 36 69 49 28 47C10 46 2 39 8 30Z" />
+              <path d="M12 33C28 15 75 10 88 24C97 34 70 45 31 43" />
+            </svg>
+          )}
         </div>
-        <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] ${shop.status === "OPEN" ? "bg-emerald-300/10 text-emerald-200" : "bg-white/[0.06] text-stone-400"}`}>
-          {statusLabels[shop.status]}
-        </span>
+        <div className="shop-row-meta">
+          <span>{formatDistance(shop.distance)} away</span>
+          <span aria-hidden="true">·</span>
+          <span className={shop.status === "OPEN" ? "shop-status-open" : "shop-status-other"}>
+            {statusLabels[shop.status]}
+          </span>
+          {isSelected && <span className="destination-label">Destination</span>}
+        </div>
+        {shop.address && <p className="shop-card-address mt-1 text-xs leading-5">{shop.address}</p>}
       </div>
-      {shop.address && <p className="mt-2 text-xs leading-5 text-stone-400">{shop.address}</p>}
       <a
-        className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-emerald-200 hover:text-emerald-100"
+        className="shop-card-link inline-flex items-center gap-1 text-xs font-medium"
         href={getGoogleMapsDirectionsUrl(shop)}
         target="_blank"
         rel="noreferrer"
         onClick={(event) => event.stopPropagation()}
       >
-        Directions <span aria-hidden="true">↗</span>
+        Open route <span aria-hidden="true">↗</span>
       </a>
     </article>
   );
