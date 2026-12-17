@@ -1,4 +1,4 @@
-import { CompassIcon, MenuIcon } from "./Icons.jsx";
+import { CompassIcon } from "./Icons.jsx";
 
 export default function AppHeader() {
   return (
@@ -15,14 +15,6 @@ export default function AppHeader() {
         <span className="hidden rounded-full border border-white/10 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-stone-400 sm:inline-flex">
           Preview
         </span>
-        <button
-          className="icon-button"
-          type="button"
-          aria-label="Menu (coming soon)"
-          disabled
-        >
-          <MenuIcon width={19} height={19} aria-hidden="true" />
-        </button>
       </div>
     </header>
   );
