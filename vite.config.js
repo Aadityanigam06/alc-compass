@@ -12,7 +12,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["compass-icon.svg"],
+      includeAssets: ["icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png"],
       manifest: {
         name: "Alcohol Compass",
         short_name: "Compass",
@@ -24,10 +24,22 @@ export default defineConfig({
         scope: "./",
         icons: [
           {
-            src: "./compass-icon.svg",
+            src: "./icon.svg",
             sizes: "any",
             type: "image/svg+xml",
-            purpose: "any maskable"
+            purpose: "any"
+          },
+          {
+            src: "./icon-192.png",
+            sizes: "192x192",
+            type: "image/png",
+            purpose: "any"
+          },
+          {
+            src: "./icon-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "any"
           }
         ]
       }
