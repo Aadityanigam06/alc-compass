@@ -1,6 +1,6 @@
 import { normalizeShopElements } from "./shopNormalizer.js";
 
-const OVERPASS_ENDPOINT = "https://overpass-api.de/api/interpreter";
+const OVERPASS_ENDPOINT = "https://ovp.dresel.systems/api-as/interpreter";
 const REQUEST_TIMEOUT_MS = 25000;
 const CACHE_DURATION_MS = 60000;
 const MAX_ERROR_BODY_SNIPPET_LENGTH = 240;
@@ -32,7 +32,7 @@ export function buildOverpassQuery(latitude, longitude, radius) {
   }
   if (!SUPPORTED_RADII.has(radius)) throw new RangeError("Unsupported search radius.");
 
-  return `[out:json][timeout:20];nwr(around:${radius},${latitude},${longitude})["shop"~"^(alcohol|wine)$"];out center tags;`;
+  return `[out:json][timeout:20];(nwr(around:${radius},${latitude},${longitude})["shop"="alcohol"];nwr(around:${radius},${latitude},${longitude})["shop"="wine"];);out center tags;`;
 }
 
 export async function fetchNearbyShops({ latitude, longitude, radius = 5000 }) {

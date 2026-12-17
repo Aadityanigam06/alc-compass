@@ -7,8 +7,11 @@ describe("Overpass shop service", () => {
   it("builds a query for nodes, ways, and relations within the selected radius", () => {
     const query = buildOverpassQuery(51.5, -0.1, 10000);
 
-    expect(query).toContain("nwr(around:10000,51.5,-0.1)");
-    expect(query).toContain('["shop"~"^(alcohol|wine)$"]');
+    expect(query).toContain('nwr(around:10000,51.5,-0.1)["shop"="alcohol"]');
+    expect(query).toContain('nwr(around:10000,51.5,-0.1)["shop"="wine"]');
+    expect(query).toMatch(/^\[out:json\]\[timeout:20\];\(/);
+    expect(query).toContain(";);out center tags;");
+    expect(query).not.toContain("~");
     expect(query).toContain("out center tags");
   });
 
@@ -26,6 +29,9 @@ describe("Overpass shop service", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][1].method).toBe("POST");
+    expect(fetchMock.mock.calls[0][0]).toBe("https://ovp.dresel.systems/api-as/interpreter");
+    expect(fetchMock.mock.calls[0][1].body.get("data")).toContain('["shop"="alcohol"]');
+    expect(fetchMock.mock.calls[0][1].body.get("data")).toContain('["shop"="wine"]');
     expect(first).toEqual(second);
     expect(first[0].id).toBe("node/700001");
   });
