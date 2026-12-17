@@ -1,4 +1,9 @@
+import { useEffect, useRef } from "react";
 import { useAppContext } from "../../context/AppContext.jsx";
+import {
+  calculateRelativeBearing,
+  calculateShortestBearingDelta
+} from "../../services/bearing.js";
 
 const directions = [
   { label: "N", className: "direction-north" },
@@ -8,7 +13,39 @@ const directions = [
 ];
 
 export default function CompassInterface() {
-  const { appState } = useAppContext();
+  const { shopState, orientation } = useAppContext();
+  const needleRef = useRef(null);
+  const currentAngleRef = useRef(0);
+  const initializedRef = useRef(false);
+  const selectedShop = shopState.selectedShop;
+  const targetBearing = selectedShop?.bearing ?? null;
+  const relativeBearing = targetBearing === null
+    ? null
+    : orientation.heading === null
+      ? targetBearing
+      : calculateRelativeBearing(targetBearing, orientation.heading);
+
+  useEffect(() => {
+    const needle = needleRef.current;
+    if (!needle || relativeBearing === null) return;
+
+    const delta = calculateShortestBearingDelta(currentAngleRef.current, relativeBearing);
+    const nextAngle = currentAngleRef.current + delta;
+    currentAngleRef.current = nextAngle;
+
+    if (!initializedRef.current) {
+      needle.style.transition = "none";
+      needle.style.transform = `translate(-50%, -50%) rotate(${nextAngle}deg)`;
+      initializedRef.current = true;
+      return;
+    }
+
+    needle.style.transition = "";
+    needle.style.transform = `translate(-50%, -50%) rotate(${nextAngle}deg)`;
+  }, [relativeBearing]);
+
+  const live = orientation.status === "live";
+  const canEnable = orientation.canEnable && !live;
 
   return (
     <section className="compass-card panel-card" aria-labelledby="compass-title">
@@ -22,9 +59,9 @@ export default function CompassInterface() {
             A little direction for your next local discovery.
           </p>
         </div>
-        <span className="live-indicator" aria-label="Compass preview mode">
+        <span className={`live-indicator ${live ? "is-live" : ""}`} aria-label={live ? "Live compass" : "Compass preview mode"}>
           <span />
-          PREVIEW
+          {live ? "LIVE" : "PREVIEW"}
         </span>
       </div>
 
@@ -42,7 +79,7 @@ export default function CompassInterface() {
               <span className="direction-label direction-se">SE</span>
               <span className="direction-label direction-sw">SW</span>
               <span className="direction-label direction-nw">NW</span>
-              <div className="needle" aria-hidden="true">
+              <div ref={needleRef} className="needle" aria-hidden="true">
                 <span className="needle-north" />
                 <span className="needle-south" />
               </div>
@@ -53,14 +90,25 @@ export default function CompassInterface() {
       </div>
 
       <div className="heading-readout">
-        <span className="readout-number">{appState.heading ?? "— —"}</span>
-        <span className="readout-unit">{appState.heading === null ? "AWAITING SENSOR" : "DEGREES"}</span>
+        <span className="readout-number">{relativeBearing === null ? "—" : `${Math.round(relativeBearing)}°`}</span>
+        <span className="readout-unit">{live ? "RELATIVE" : "PREVIEW"}</span>
       </div>
       <div className="compass-footer">
-        <span className="footer-dot" />
-        <span>Compass sensor not connected</span>
-        <span className="footer-separator">·</span>
-        <span>Preview mode</span>
+        <span className={`footer-dot ${live ? "is-live" : ""}`} />
+        <span>{live ? "Live compass" : "Preview mode"}</span>
+        {canEnable && (
+          <>
+            <span className="footer-separator">·</span>
+            <button
+              className="compass-status-button"
+              type="button"
+              disabled={orientation.status === "requesting"}
+              onClick={orientation.enableOrientation}
+            >
+              {orientation.status === "requesting" ? "Enabling…" : "Enable Compass"}
+            </button>
+          </>
+        )}
       </div>
     </section>
   );
